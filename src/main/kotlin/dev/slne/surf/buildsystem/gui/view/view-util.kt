@@ -119,6 +119,10 @@ fun createWorldItem(buildingWorld: BuildingWorld, joinOrEdit: Boolean = false) =
             buildPrimary(buildingWorld.buildingWorldName)
         }
 
+        if (buildingWorld.status != BuildingWorld.Status.EDITING) {
+            editMeta { it.setEnchantmentGlintOverride(true) }
+        }
+
         buildLore {
             section("Status")
             line {
