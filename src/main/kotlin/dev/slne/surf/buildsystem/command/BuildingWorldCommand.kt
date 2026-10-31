@@ -7,6 +7,7 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend
 import dev.slne.surf.api.paper.inventory.framework.open
 import dev.slne.surf.buildsystem.command.argument.buildingWorldArgument
+import dev.slne.surf.buildsystem.gui.view.archiveMenu
 import dev.slne.surf.buildsystem.gui.view.centralMenu
 import dev.slne.surf.buildsystem.listener.BuildingWorldAccessListener
 import dev.slne.surf.buildsystem.lobby.LobbyService
@@ -201,6 +202,40 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                     }
                 }
             }
+        }
+    }
+
+    literalArgument("archive") {
+        withPermission(PermissionRegistry.COMMAND_BUILDING_WORLD_ARCHIVE)
+
+        buildingWorldArgument("bWorld") {
+            playerExecutor { player, args ->
+                val bWorld: BuildingWorld by args
+
+                val success = WorldManager.changeStatus(
+                    bWorld, BuildingWorld.Status.ARCHIVED
+                )
+
+                if (success != null) {
+                    player.sendText {
+                        appendSuccessPrefix()
+                        success("Die Bau-Welt wurde erfolgreich als ")
+                        variableValue("'Archiviert'")
+                        success(" markiert.")
+                    }
+                } else {
+                    player.sendText {
+                        appendErrorPrefix()
+                        error("Die Bau Welt ist bereits als 'Archiviert' markiert!")
+                    }
+                }
+            }
+        }
+    }
+
+    literalArgument("archives") {
+        playerExecutor { player, _ ->
+            archiveMenu.open(player)
         }
     }
 

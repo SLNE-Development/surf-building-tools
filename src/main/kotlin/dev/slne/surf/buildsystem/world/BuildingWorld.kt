@@ -62,6 +62,15 @@ data class BuildingWorld(
                 success("✔")
             },
             "Die Bau-Welt ist veröffentlicht. Builder/Mitglieder können beitreten, aber nicht mehr bauen."
+        ),
+        ARCHIVED(
+            "Archiviert",
+            Material.GRAY_CANDLE,
+            false,
+            {
+                success("📦")
+            },
+            "Die Bau-Welt ist archiviert (/bw archives). Builder/Mitglieder können beitreten, aber nicht mehr bauen."
         );
 
         fun next() = entries[(ordinal + 1) % entries.size]

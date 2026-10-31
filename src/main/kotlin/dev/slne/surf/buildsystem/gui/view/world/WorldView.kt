@@ -76,7 +76,7 @@ val worldView: AbstractSurfView = surfView("Bau-Welt") {
 
         slot(3, 1, backItem).onClick { click ->
             click.playGeneralClickSound()
-            click.openForPlayer(centralMenu::class.java)
+            click.openForPlayer(worldListMenu(worldState[click].status == BuildingWorld.Status.ARCHIVED)::class.java)
         }
     }
 }

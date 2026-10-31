@@ -21,6 +21,8 @@ import dev.slne.surf.buildsystem.service.WorldManager
 import dev.slne.surf.buildsystem.util.buildPrimary
 import dev.slne.surf.buildsystem.util.canAccessBuildingWorld
 import dev.slne.surf.buildsystem.world.BuildingWorld
+import me.devnatan.inventoryframework.context.RenderContext
+import me.devnatan.inventoryframework.context.SlotClickContext
 import org.bukkit.Material
 import org.bukkit.entity.Player
 
@@ -33,59 +35,14 @@ val centralMenu: AbstractSurfView = paginatedSurfView("Bau-Welten") {
     layoutTarget('I')
 
     pagination<BuildingWorld> {
-        lazySource { context ->
-            val state = context.player.guiState()
-            getBuildingWorlds(context.player, state.currentSortOrDefault, state.currentSearch)
-        }
-
+        lazySource { context -> getBuildingWorlds(context.player, archived = false) }
         itemFactory { world ->
-            withItem(createWorldItem(world, true)).onClick { context ->
-                context.playGeneralClickSound()
-
-                if (context.player.canManageWarps(world) && context.isRightClick) {
-                    context.openForPlayer(worldView::class.java, mapOf("world" to world))
-                    return@onClick
-                }
-
-                val player = context.player
-                context.closeForPlayer()
-                plugin.launch {
-                    if (!WorldManager.joinAndOrLoadBuildingWorld(player, world.buildingWorldId)) {
-                        LobbyService.openMenuLater(player)
-                    }
-                }
-            }
+            withItem(createWorldItem(world, true)).onClick { context -> context.joinOrOpenWorld(world) }
         }
     }
 
     onFirstRender {
-        slot(6, 1, sortItem(player)).onClick { context ->
-            context.playGeneralClickSound()
-
-            val current = context.player.guiState().currentSortOrDefault
-            GuiState.setSort(
-                context.player.uniqueId,
-                if (context.isRightClick) current.previous() else current.next()
-            )
-            context.openForPlayer(centralMenu::class.java)
-        }
-
-        slot(6, 2, searchItem(player)).onClick { context ->
-            context.playGeneralClickSound()
-
-            if (context.isShiftClick) {
-                GuiState.setSearch(context.player.uniqueId, null)
-                context.openForPlayer(centralMenu::class.java)
-                return@onClick
-            }
-
-            context.closeForPlayer()
-            context.player.showDialog(
-                searchWorldDialog(
-                    context.player.guiState().currentSearch ?: ""
-                )
-            )
-        }
+        sortAndSearchSlots(archived = false)
 
         slot(6, 9, createItem).onClick { context ->
             context.playGeneralClickSound()
@@ -107,12 +64,83 @@ val centralMenu: AbstractSurfView = paginatedSurfView("Bau-Welten") {
     }
 }
 
-private fun getBuildingWorlds(
-    player: Player,
-    sortType: GuiState.Sorting,
-    search: String?
-): List<BuildingWorld> {
+val archiveMenu: AbstractSurfView = paginatedSurfView("Bau-Welten-Archiv") {
+    settings {
+        paginationViewRows(PaginationViewRows.FIVE)
+        navigateBackOnOutsideClick(false)
+    }
+
+    layoutTarget('I')
+
+    pagination<BuildingWorld> {
+        lazySource { context -> getBuildingWorlds(context.player, archived = true) }
+        itemFactory { world ->
+            withItem(createWorldItem(world, true)).onClick { context -> context.joinOrOpenWorld(world) }
+        }
+    }
+
+    onFirstRender {
+        sortAndSearchSlots(archived = true)
+    }
+}
+
+fun worldListMenu(archived: Boolean) = if (archived) archiveMenu else centralMenu
+
+private fun SlotClickContext.joinOrOpenWorld(world: BuildingWorld) {
+    playGeneralClickSound()
+
+    if (player.canManageWarps(world) && isRightClick) {
+        openForPlayer(worldView::class.java, mapOf("world" to world))
+        return
+    }
+
+    val player = player
+    closeForPlayer()
+    plugin.launch {
+        if (!WorldManager.joinAndOrLoadBuildingWorld(player, world.buildingWorldId)) {
+            LobbyService.openMenuLater(player)
+        }
+    }
+}
+
+private fun RenderContext.sortAndSearchSlots(archived: Boolean) {
+    slot(6, 1, sortItem(player)).onClick { context ->
+        context.playGeneralClickSound()
+
+        val current = context.player.guiState().currentSortOrDefault
+        GuiState.setSort(
+            context.player.uniqueId,
+            if (context.isRightClick) current.previous() else current.next()
+        )
+        context.openForPlayer(worldListMenu(archived)::class.java)
+    }
+
+    slot(6, 2, searchItem(player)).onClick { context ->
+        context.playGeneralClickSound()
+
+        if (context.isShiftClick) {
+            GuiState.setSearch(context.player.uniqueId, null)
+            context.openForPlayer(worldListMenu(archived)::class.java)
+            return@onClick
+        }
+
+        context.closeForPlayer()
+        context.player.showDialog(
+            searchWorldDialog(
+                context.player.guiState().currentSearch ?: "",
+                archived
+            )
+        )
+    }
+}
+
+private fun getBuildingWorlds(player: Player, archived: Boolean): List<BuildingWorld> {
+    val state = player.guiState()
+    val sortType = state.currentSortOrDefault
+    val search = state.currentSearch
+
     val base = WorldManager.findBuildingWorlds()
+        .filter { (it.status == BuildingWorld.Status.ARCHIVED) == archived }
         .filter { player.canAccessBuildingWorld(it) }
 
     val filtered = if (search.isNullOrBlank()) {

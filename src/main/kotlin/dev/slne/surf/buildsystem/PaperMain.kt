@@ -12,6 +12,7 @@ import dev.slne.surf.buildsystem.command.buildingWorldCommand
 import dev.slne.surf.buildsystem.command.lobbyCommand
 import dev.slne.surf.buildsystem.command.worldCommands
 import dev.slne.surf.buildsystem.config.BuildingConfigHolder
+import dev.slne.surf.buildsystem.gui.view.archiveMenu
 import dev.slne.surf.buildsystem.gui.view.centralMenu
 import dev.slne.surf.buildsystem.gui.view.hint
 import dev.slne.surf.buildsystem.gui.view.materialSelectView
@@ -37,6 +38,7 @@ val plugin get() = JavaPlugin.getPlugin(PaperMain::class.java)
 class PaperMain : SuspendingJavaPlugin() {
     override suspend fun onLoadAsync() {
         centralMenu.register()
+        archiveMenu.register()
         materialSelectView.register()
         worldView.register()
         worldCreateView.register()

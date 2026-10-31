@@ -111,6 +111,7 @@ fun statusIconColor(status: BuildingWorld.Status) = when (status) {
     BuildingWorld.Status.EDITING -> ViewIconColor.YELLOW
     BuildingWorld.Status.DONE -> ViewIconColor.BLUE
     BuildingWorld.Status.PUBLISHED -> ViewIconColor.GREEN
+    BuildingWorld.Status.ARCHIVED -> ViewIconColor.WHITE
 }
 
 fun createWorldItem(buildingWorld: BuildingWorld, joinOrEdit: Boolean = false) =
@@ -119,7 +120,7 @@ fun createWorldItem(buildingWorld: BuildingWorld, joinOrEdit: Boolean = false) =
             buildPrimary(buildingWorld.buildingWorldName)
         }
 
-        if (buildingWorld.status != BuildingWorld.Status.EDITING) {
+        if (buildingWorld.status == BuildingWorld.Status.DONE || buildingWorld.status == BuildingWorld.Status.PUBLISHED) {
             editMeta { it.setEnchantmentGlintOverride(true) }
         }
 
