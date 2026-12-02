@@ -1,22 +1,27 @@
 package dev.slne.surf.building.gui.view.world
 
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.buildLore
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.inventory.framework.outlineItem
-import dev.slne.surf.api.paper.inventory.framework.titleBuilder
 import dev.slne.surf.building.gui.dialog.showBuildingWorldCreateNameDialog
 import dev.slne.surf.building.gui.view.CentralMenu
 import dev.slne.surf.building.gui.view.backItem
 import dev.slne.surf.building.gui.view.playGeneralClickSound
 import dev.slne.surf.building.plugin
 import dev.slne.surf.building.service.WorldManager
+import dev.slne.surf.building.util.languageOf
+import dev.slne.surf.building.util.sendTranslated
+import dev.slne.surf.building.util.translate
+import dev.slne.surf.building.util.translatePlain
 import dev.slne.surf.building.world.BuildingWorld
 import me.devnatan.inventoryframework.View
 import me.devnatan.inventoryframework.ViewConfigBuilder
+import me.devnatan.inventoryframework.context.OpenContext
 import me.devnatan.inventoryframework.context.RenderContext
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 
@@ -25,11 +30,10 @@ object WorldCreateView : View() {
     private val typeHolder = initialState<BuildingWorld.Type?>("type")
     private val displayItemHolder = initialState<Material?>("displayItem")
 
+    private const val NOT_SET_KEY = "building-tools.menu.world-create.not-set"
+
     override fun onInit(config: ViewConfigBuilder) {
         config.size(3)
-            .titleBuilder {
-                variableValue("Welt erstellen")
-            }
             .layout(
                 "OOOOOOOOO",
                 "ON  T  IO",
@@ -38,24 +42,31 @@ object WorldCreateView : View() {
             .cancelInteractions()
     }
 
+    override fun onOpen(open: OpenContext) {
+        open.modifyConfig().title(translate(languageOf(open.player), "building-tools.menu.world-create.title"))
+    }
+
     override fun onFirstRender(render: RenderContext) {
-        render.layoutSlot('B', backItem).onClick { click ->
+        val language = languageOf(render.player)
+
+        render.layoutSlot('B', backItem(language)).onClick { click ->
             click.playGeneralClickSound()
             click.openForPlayer(CentralMenu::class.java)
         }
         render.layoutSlot('O', outlineItem)
-        render.layoutSlot('N').renderWith { nameItem(nameHolder.get(render)) }.onClick { click ->
+        render.layoutSlot('N').renderWith { nameItem(language, nameHolder.get(render)) }.onClick { click ->
             click.playGeneralClickSound()
             click.closeForPlayer()
             click.player.showDialog(
                 showBuildingWorldCreateNameDialog(
+                    language,
                     nameHolder.get(click),
                     typeHolder.get(click),
                     displayItemHolder.get(click)
                 )
             )
         }
-        render.layoutSlot('T').renderWith { typeItem(typeHolder.get(render)) }.updateOnClick()
+        render.layoutSlot('T').renderWith { typeItem(language, typeHolder.get(render)) }.updateOnClick()
             .onClick { click ->
                 click.playGeneralClickSound()
                 val currentType = typeHolder.get(click) ?: BuildingWorld.Type.entries.first()
@@ -66,7 +77,7 @@ object WorldCreateView : View() {
                     typeHolder.set(currentType.previous(), render)
                 }
             }
-        render.layoutSlot('I').renderWith { displayItem(displayItemHolder.get(render)) }
+        render.layoutSlot('I').renderWith { displayItem(language, displayItemHolder.get(render)) }
             .onClick { click ->
                 click.playGeneralClickSound()
                 click.openForPlayer(
@@ -79,6 +90,7 @@ object WorldCreateView : View() {
             }
         render.layoutSlot('C').renderWith {
             createItem(
+                language,
                 nameHolder.get(render),
                 typeHolder.get(render),
                 displayItemHolder.get(render)
@@ -91,10 +103,7 @@ object WorldCreateView : View() {
 
             if (name != null && type != null && displayItem != null) {
                 click.openForPlayer(CentralMenu::class.java)
-                click.player.sendText {
-                    appendInfoPrefix()
-                    info("Die Welt wird erstellt...")
-                }
+                click.player.sendTranslated("building-tools.menu.world-create.creating")
 
                 plugin.launch {
                     val world = WorldManager.createWorld(
@@ -106,42 +115,36 @@ object WorldCreateView : View() {
                     )
 
                     if (world == null) {
-                        click.player.sendText {
-                            appendErrorPrefix()
-                            error("Die Welt konnte nicht erstellt werden. Bitte versuche es später erneut.")
-                        }
+                        click.player.sendTranslated("building-tools.menu.world-create.failed")
                     } else {
-                        click.player.sendText {
-                            appendSuccessPrefix()
-                            success("Die Welt wurde erfolgreich erstellt!")
-                        }
+                        click.player.sendTranslated("building-tools.menu.world-create.success")
                     }
                 }
             }
         }
     }
 
-    private fun nameItem(current: String?) = buildItem(Material.NAME_TAG) {
-        displayName {
-            primary("Name: ")
-            info(current ?: "Nicht gesetzt")
-        }
+    private fun nameItem(language: String, current: String?) = buildItem(Material.NAME_TAG) {
+        displayName(
+            translate(
+                language, "building-tools.menu.world-create.name-name",
+                "name" to (current ?: translatePlain(language, NOT_SET_KEY))
+            )
+        )
 
         buildLore {
             emptyLine()
-            line {
-                spacer("»")
-                appendSpace()
-                spacer("Klicke, um den Namen der Welt festzulegen")
-            }
+            +translate(language, "building-tools.menu.world-create.name-lore")
         }
     }
 
-    private fun typeItem(current: BuildingWorld.Type?) = buildItem(Material.COMPASS) {
-        displayName {
-            primary("Typ: ")
-            info(current?.displayName ?: "Nicht gesetzt")
-        }
+    private fun typeItem(language: String, current: BuildingWorld.Type?) = buildItem(Material.COMPASS) {
+        displayName(
+            translate(
+                language, "building-tools.menu.world-create.type-name",
+                "type" to (current?.displayName(language) ?: translatePlain(language, NOT_SET_KEY))
+            )
+        )
 
         buildLore {
             emptyLine()
@@ -152,81 +155,65 @@ object WorldCreateView : View() {
                         appendSpace()
                         spacer("-")
                         appendSpace()
-                        variableValue(it.displayName, TextDecoration.BOLD)
+                        variableValue(it.displayName(language), TextDecoration.BOLD)
                     } else {
                         spacer("»")
                         appendSpace()
-                        variableValue(it.displayName)
+                        variableValue(it.displayName(language))
                     }
                 }
             }
         }
     }
 
-    private fun displayItem(current: Material?) = buildItem(current ?: Material.GRASS_BLOCK) {
-        displayName {
-            primary("Anzeigeblock: ")
-            if (current != null) {
-                translatable(current.translationKey())
-            } else {
-                info("Nicht gesetzt")
-            }
+    /** The display block's name, or "not set" in the colour of [notSetColor]. */
+    private fun blockName(
+        language: String,
+        current: Material?,
+        notSetColor: (String) -> Component
+    ): Component =
+        if (current != null) {
+            Component.translatable(current.translationKey())
+        } else {
+            notSetColor(translatePlain(language, NOT_SET_KEY))
         }
+
+    private fun displayItem(language: String, current: Material?) = buildItem(current ?: Material.GRASS_BLOCK) {
+        displayName(
+            translate(
+                language, "building-tools.menu.world-create.display-item-name",
+                "block" to blockName(language, current) { buildText { info(it) } }
+            )
+        )
 
         buildLore {
             emptyLine()
-            line {
-                spacer("»")
-                appendSpace()
-                spacer("Klicke, um den Anzeigeblock der Welt festzulegen")
-            }
+            +translate(language, "building-tools.menu.world-create.display-item-lore")
         }
     }
 
-    private fun createItem(name: String?, type: BuildingWorld.Type?, displayItem: Material?) =
+    private fun createItem(language: String, name: String?, type: BuildingWorld.Type?, displayItem: Material?) =
         buildItem(Material.GREEN_CONCRETE) {
-            displayName {
-                primary("Welt erstellen")
-            }
+            displayName(translate(language, "building-tools.menu.world-create.create-name"))
 
             buildLore {
-                line {
-                    spacer("»")
-                    appendSpace()
-                    info("Name: ")
-                    note(name ?: "Nicht gesetzt")
-                }
-
-                line {
-                    spacer("»")
-                    appendSpace()
-                    info("Typ: ")
-                    note(type?.displayName ?: "Nicht gesetzt")
-                }
-
-                line {
-                    spacer("»")
-                    appendSpace()
-                    info("Anzeigeblock: ")
-                    if (displayItem != null) {
-                        translatable(displayItem.translationKey())
-                    } else {
-                        note("Nicht gesetzt")
-                    }
-                }
+                +translate(
+                    language, "building-tools.menu.world-create.create-name-line",
+                    "name" to (name ?: translatePlain(language, NOT_SET_KEY))
+                )
+                +translate(
+                    language, "building-tools.menu.world-create.create-type-line",
+                    "type" to (type?.displayName(language) ?: translatePlain(language, NOT_SET_KEY))
+                )
+                +translate(
+                    language, "building-tools.menu.world-create.create-display-item-line",
+                    "block" to blockName(language, displayItem) { buildText { note(it) } }
+                )
 
                 if (name == null || type == null || displayItem == null) {
-                    line {
-                        spacer("»")
-                        appendSpace()
-                        spacer("Bitte alle Werte festlegen, um die Welt erstellen zu können")
-                    }
+                    +translate(language, "building-tools.menu.world-create.create-missing")
                 } else {
-                    line {
-                        spacer("»")
-                        appendSpace()
-                        spacer("Klicke, um die Welt mit den angegebenen Werten zu erstellen")
-                    }
+                    +translate(language, "building-tools.menu.world-create.create-click")
                 }
             }
         }

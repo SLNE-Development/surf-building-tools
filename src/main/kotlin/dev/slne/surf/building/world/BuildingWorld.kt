@@ -2,6 +2,7 @@ package dev.slne.surf.building.world
 
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.building.plugin
+import dev.slne.surf.building.util.translatePlain
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
@@ -28,16 +29,19 @@ data class BuildingWorld(
     val world get() = worldOrNull ?: error("Die Welt mit der UUID $worldUuid existiert nicht.")
 
     @ConfigSerializable
-    enum class Status(val displayName: String, val material: Material, val allowBuild: Boolean) {
-        UNKNOWN("Unbekannt", Material.LIGHT_GRAY_CANDLE, false),
-        EDITING("In Bearbeitung", Material.YELLOW_CANDLE, true),
-        DONE("Fertiggestellt", Material.LIGHT_BLUE_CANDLE, false),
-        PUBLISHED("Veröffentlicht", Material.LIME_CANDLE, false),
+    enum class Status(private val key: String, val material: Material, val allowBuild: Boolean) {
+        UNKNOWN("building-tools.status.unknown", Material.LIGHT_GRAY_CANDLE, false),
+        EDITING("building-tools.status.editing", Material.YELLOW_CANDLE, true),
+        DONE("building-tools.status.done", Material.LIGHT_BLUE_CANDLE, false),
+        PUBLISHED("building-tools.status.published", Material.LIME_CANDLE, false);
+
+        fun displayName(language: String) = translatePlain(language, key)
     }
 
-    enum class Type(val displayName: String) {
-        VOID("Leer"), FLAT("Flach");
+    enum class Type(private val key: String) {
+        VOID("building-tools.type.void"), FLAT("building-tools.type.flat");
 
+        fun displayName(language: String) = translatePlain(language, key)
 
         fun next() = entries[(ordinal + 1) % entries.size]
         fun previous() = entries[(ordinal - 1 + entries.size) % entries.size]

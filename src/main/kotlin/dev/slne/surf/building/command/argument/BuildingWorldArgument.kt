@@ -5,20 +5,20 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.building.service.WorldManager
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.building.world.BuildingWorld
 import org.bukkit.command.CommandSender
 
 class BuildingWorldArgument(nodeName: String) :
     CustomArgument<BuildingWorld, String>(StringArgument(nodeName), { info ->
         WorldManager.buildingWorlds.find { it.buildingWorldName == info.input }
-            ?: throw CustomArgumentException.fromAdventureComponent {
-                buildText {
-                    appendErrorPrefix()
-                    error("Die Bau-Welt wurde nicht gefunden!")
-                }
-            }
+            ?: throw CustomArgumentException.fromAdventureComponent(
+                SurfTranslationsApi.translate(
+                    info.sender(),
+                    "building-tools.command.argument.world-not-found"
+                )
+            )
 
     }) {
     init {

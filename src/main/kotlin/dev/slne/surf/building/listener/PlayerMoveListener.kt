@@ -1,7 +1,7 @@
 package dev.slne.surf.building.listener
 
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.building.util.isBuildingWorld
+import dev.slne.surf.building.util.sendTranslated
 import dev.slne.surf.building.util.teleportToHighestSpawn
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -16,10 +16,7 @@ object PlayerMoveListener : Listener {
 
         if (event.to.y < -70) {
             event.to.world.teleportToHighestSpawn(event.player).thenRun {
-                event.player.sendText {
-                    appendInfoPrefix()
-                    info("Du wurdest zum Spawn teleportiert, da du aus der Welt gefallen bist.")
-                }
+                event.player.sendTranslated("building-tools.world.fell-out")
             }
         }
     }

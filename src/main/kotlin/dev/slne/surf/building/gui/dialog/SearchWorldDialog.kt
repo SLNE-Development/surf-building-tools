@@ -4,19 +4,20 @@ import dev.slne.surf.api.paper.dialog.search.searchDialog
 import dev.slne.surf.api.paper.inventory.framework.viewFrame
 import dev.slne.surf.building.gui.GuiState
 import dev.slne.surf.building.gui.view.CentralMenu
+import dev.slne.surf.building.util.translate
 import org.bukkit.entity.Player
 
 @Suppress("UnstableApiUsage")
-fun searchWorldDialog(initial: String) = searchDialog(
+fun searchWorldDialog(language: String, initial: String) = searchDialog(
     title = {
-        info("Suche ein Item...")
+        append(translate(language, "building-tools.dialog.search.title"))
     },
     searchInput = {
         initialValue = initial
     },
     body = {
         plainMessage {
-            info("Gib den Namen eines Items ein, um nach Shops zu suchen. Suche nach Verzauberungsnamen, z.b. \"Mending\" oder \"Soulbound\". Nutze @Spielername um nach einem Verkäufer zu suchen.")
+            append(translate(language, "building-tools.dialog.search.body"))
         }
     },
     onSearch = { player, query ->

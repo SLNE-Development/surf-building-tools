@@ -11,7 +11,9 @@ import dev.slne.surf.building.service.WorldPlayerDataManager
 import dev.slne.surf.building.util.currentBuildingWorld
 import dev.slne.surf.building.util.infoColored
 import dev.slne.surf.building.util.isBuildingWorld
+import dev.slne.surf.building.util.languageOf
 import dev.slne.surf.building.util.primaryColored
+import dev.slne.surf.building.util.translatePlain
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -48,7 +50,7 @@ object PlayerWorldListener : Listener {
         } else {
             event.player.inventory.clear()
             event.player.inventory.heldItemSlot = 4
-            event.player.inventory.setItem(4, plugin.menuItem)
+            event.player.inventory.setItem(4, plugin.menuItem(languageOf(event.player)))
         }
     }
 
@@ -65,21 +67,27 @@ object PlayerWorldListener : Listener {
     }
 
     private fun showScoreboard(player: Player) {
+        val language = languageOf(player)
+        val title = translatePlain(language, "building-tools.scoreboard.title")
+
         _scoreboards[player.uniqueId] = SurfScoreboardApi.createScoreboard(buildText {
-            primaryColored("     Bau Server     ".toSmallCaps(), TextDecoration.BOLD)
+            primaryColored("     $title     ".toSmallCaps(), TextDecoration.BOLD)
         })
             .addEmptyLine()
             .addLine(buildText {
-                infoColored("Welt: ".toSmallCaps())
+                infoColored(translatePlain(language, "building-tools.scoreboard.world").toSmallCaps())
             })
             .addUpdatableLine {
                 buildText {
-                    variableValue(player.currentBuildingWorld()?.buildingWorldName ?: "Unbekannt")
+                    variableValue(
+                        player.currentBuildingWorld()?.buildingWorldName
+                            ?: translatePlain(language, "building-tools.scoreboard.unknown")
+                    )
                 }
             }
             .addEmptyLine()
             .addLine(buildText {
-                infoColored("Besitzer: ".toSmallCaps())
+                infoColored(translatePlain(language, "building-tools.scoreboard.owner").toSmallCaps())
             })
             .addUpdatableLine {
                 buildText {
@@ -88,11 +96,11 @@ object PlayerWorldListener : Listener {
             }
             .addEmptyLine()
             .addLine(buildText {
-                infoColored("Status: ".toSmallCaps())
+                infoColored(translatePlain(language, "building-tools.scoreboard.status").toSmallCaps())
             })
             .addUpdatableLine {
                 buildText {
-                    variableValue(player.currentBuildingWorld()?.status?.displayName ?: "/")
+                    variableValue(player.currentBuildingWorld()?.status?.displayName(language) ?: "/")
                 }
             }
             .addEmptyLine()

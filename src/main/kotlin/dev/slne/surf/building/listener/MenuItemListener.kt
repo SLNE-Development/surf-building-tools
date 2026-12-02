@@ -4,7 +4,7 @@ import dev.slne.surf.api.core.messages.adventure.playSound
 import dev.slne.surf.api.paper.event.cancel
 import dev.slne.surf.api.paper.inventory.framework.viewFrame
 import dev.slne.surf.building.gui.view.CentralMenu
-import dev.slne.surf.building.plugin
+import dev.slne.surf.building.isMenuItem
 import org.bukkit.Sound
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -20,7 +20,7 @@ object MenuItemListener : Listener {
             return
         }
 
-        if (event.item == plugin.menuItem) {
+        if (event.item.isMenuItem()) {
             event.player.playSound(true) {
                 type(Sound.ENTITY_CHICKEN_EGG)
             }
@@ -35,21 +35,21 @@ object MenuItemListener : Listener {
             return
         }
 
-        if (event.currentItem == plugin.menuItem) {
+        if (event.currentItem.isMenuItem()) {
             event.cancel()
         }
     }
 
     @EventHandler
     fun onOffhand(event: PlayerSwapHandItemsEvent) {
-        if (event.mainHandItem == plugin.menuItem) {
+        if (event.mainHandItem.isMenuItem()) {
             event.cancel()
         }
     }
 
     @EventHandler
     fun onDrop(event: PlayerDropItemEvent) {
-        if (event.itemDrop.itemStack == plugin.menuItem) {
+        if (event.itemDrop.itemStack.isMenuItem()) {
             event.cancel()
         }
     }

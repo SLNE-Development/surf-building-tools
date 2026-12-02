@@ -2,6 +2,7 @@ package dev.slne.surf.building.gui
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
+import dev.slne.surf.building.util.translatePlain
 import dev.slne.surf.building.world.BuildingWorld
 import org.bukkit.entity.Player
 import java.util.*
@@ -25,15 +26,15 @@ data class GuiState(
         }
     }
 
-    enum class Sorting(name: String, val sortList: List<BuildingWorld>.() -> List<BuildingWorld>) {
-        CREATOR("Ersteller", { sortedBy { it.authorName } }),
-        MEMBER_COUNT("Mitglieder Anzahl", { sortedByDescending { it.members.size } }),
-        CREATED_AT_DESC("Erstellt am: Absteigend", { sortedByDescending { it.createdAt } }),
-        CREATED_AT_ASC("Erstellt am: Aufsteigend", { sortedBy { it.createdAt } }),
-        NAME("Weltenname", { sortedBy { it.buildingWorldName } });
+    enum class Sorting(private val key: String, val sortList: List<BuildingWorld>.() -> List<BuildingWorld>) {
+        CREATOR("building-tools.sorting.creator", { sortedBy { it.authorName } }),
+        MEMBER_COUNT("building-tools.sorting.member-count", { sortedByDescending { it.members.size } }),
+        CREATED_AT_DESC("building-tools.sorting.created-at-desc", { sortedByDescending { it.createdAt } }),
+        CREATED_AT_ASC("building-tools.sorting.created-at-asc", { sortedBy { it.createdAt } }),
+        NAME("building-tools.sorting.name", { sortedBy { it.buildingWorldName } });
 
-        val displayName = buildText {
-            variableValue(name)
+        fun displayName(language: String) = buildText {
+            variableValue(translatePlain(language, key))
         }
 
         fun previous(): Sorting = entries[(ordinal - 1 + entries.size) % entries.size]

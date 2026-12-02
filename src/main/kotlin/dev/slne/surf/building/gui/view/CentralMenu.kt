@@ -2,20 +2,23 @@ package dev.slne.surf.building.gui.view
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.font.toSmallCaps
+import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.buildLore
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.inventory.framework.outlineItem
-import dev.slne.surf.api.paper.inventory.framework.titleBuilder
 import dev.slne.surf.building.gui.GuiState
 import dev.slne.surf.building.gui.dialog.searchWorldDialog
 import dev.slne.surf.building.gui.guiState
 import dev.slne.surf.building.gui.view.world.WorldView
 import dev.slne.surf.building.plugin
 import dev.slne.surf.building.service.WorldManager
+import dev.slne.surf.building.util.languageOf
+import dev.slne.surf.building.util.translate
 import dev.slne.surf.building.world.BuildingWorld
 import me.devnatan.inventoryframework.View
 import me.devnatan.inventoryframework.ViewConfigBuilder
+import me.devnatan.inventoryframework.context.OpenContext
 import me.devnatan.inventoryframework.context.RenderContext
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
@@ -25,9 +28,7 @@ object CentralMenu : View() {
     private val selectedSort = mutableState(GuiState.Sorting.CREATED_AT_DESC)
 
     override fun onInit(config: ViewConfigBuilder) {
-        config.size(6).titleBuilder {
-            variableValue("Bau-Welten Übersicht")
-        }.layout(
+        config.size(6).layout(
             "OOOOOOOOO",
             "ORRRRRRRO",
             "ORRRRRRRO",
@@ -37,13 +38,17 @@ object CentralMenu : View() {
         ).cancelInteractions()
     }
 
+    override fun onOpen(open: OpenContext) {
+        open.modifyConfig().title(translate(languageOf(open.player), "building-tools.menu.central.title"))
+    }
+
     private val paginationState = buildLazyPaginationState { context ->
         getBuildingWorlds(
             context.player.guiState().currentSortOrDefault,
             context.player.guiState().currentSearch
         ).toMutableList()
     }.elementFactory { context, builder, _, world ->
-        builder.withItem(createWorldItem(world)).onClick { context ->
+        builder.withItem(createWorldItem(languageOf(context.player), world)).onClick { context ->
             context.playGeneralClickSound()
 
             if (context.player.canModifyBuildingWorld()) {
@@ -72,6 +77,7 @@ object CentralMenu : View() {
 
     override fun onFirstRender(render: RenderContext) {
         val player = render.player
+        val language = languageOf(player)
         val pagination = paginationState.get(render)
 
         selectedSort.set(player.guiState().currentSortOrDefault, render)
@@ -79,7 +85,7 @@ object CentralMenu : View() {
         render.layoutSlot('O', outlineItem)
         render.layoutSlot('S')
             .updateOnClick()
-            .renderWith { sortItem(player) }
+            .renderWith { sortItem(player, language) }
             .onClick { context ->
                 context.playGeneralClickSound()
                 if (context.isRightClick) {
@@ -92,7 +98,7 @@ object CentralMenu : View() {
                 render.openForPlayer(CentralMenu::class.java)
             }
 
-        render.layoutSlot('F', searchItem(player)).onClick { context ->
+        render.layoutSlot('F', searchItem(player, language)).onClick { context ->
             context.playGeneralClickSound()
             if (context.isShiftClick) {
                 GuiState.setSearch(context.player.uniqueId, null)
@@ -101,14 +107,14 @@ object CentralMenu : View() {
             }
 
             player.closeInventory()
-            player.showDialog(searchWorldDialog(player.guiState().currentSearch ?: ""))
+            player.showDialog(searchWorldDialog(language, player.guiState().currentSearch ?: ""))
         }
 
         render
             .layoutSlot('P')
             .renderWith {
                 if (pagination.canBack()) {
-                    previousItem
+                    previousItem(language)
                 } else {
                     outlineItem
                 }
@@ -127,7 +133,7 @@ object CentralMenu : View() {
             .layoutSlot('N')
             .renderWith {
                 if (pagination.canAdvance()) {
-                    nextItem
+                    nextItem(language)
                 } else {
                     outlineItem
                 }
@@ -176,10 +182,8 @@ object CentralMenu : View() {
         return GuiState.Sorting.sort(filtered, sortType)
     }
 
-    private fun searchItem(player: Player) = buildItem(Material.BRUSH) {
-        displayName {
-            variableValue("Suchen")
-        }
+    private fun searchItem(player: Player, language: String) = buildItem(Material.BRUSH) {
+        displayName(translate(language, "building-tools.menu.central.search-name"))
 
         val search = player.guiState().currentSearch
 
@@ -187,33 +191,26 @@ object CentralMenu : View() {
             emptyLine()
 
             if (search != null) {
-                line {
-                    appendBlob()
-                    spacer("Aktueller Suchbegriff: ".toSmallCaps())
-                    variableValue(search)
-                }
+                +translate(language, "building-tools.menu.central.search-current", "search" to search)
 
                 emptyLine()
             }
 
-            line {
-                appendBlob()
-                white("SHIFT".toSmallCaps())
-                spacer(" zum resetten".toSmallCaps())
-            }
+            +translate(
+                language, "building-tools.menu.central.search-reset",
+                "shift" to buildText { white("SHIFT".toSmallCaps()) }
+            )
         }
     }
 
-    private fun sortItem(player: Player) = buildItem(Material.COMPARATOR) {
-        displayName {
-            variableValue("Sortieren")
-        }
+    private fun sortItem(player: Player, language: String) = buildItem(Material.COMPARATOR) {
+        displayName(translate(language, "building-tools.menu.central.sort-name"))
 
         val sort = player.guiState().currentSort ?: GuiState.Sorting.CREATED_AT_DESC
 
         buildLore {
             emptyLine()
-            line { variableValue("Sortierung".toSmallCaps(), TextDecoration.BOLD) }
+            +translate(language, "building-tools.menu.central.sort-header")
 
             GuiState.Sorting.entries.forEach {
                 line {
@@ -221,11 +218,11 @@ object CentralMenu : View() {
                         appendSpace()
                         spacer("-")
                         appendSpace()
-                        append(it.displayName).decorate(TextDecoration.BOLD)
+                        append(it.displayName(language)).decorate(TextDecoration.BOLD)
                     } else {
                         spacer("-")
                         appendSpace()
-                        append(it.displayName)
+                        append(it.displayName(language))
                     }
                 }
             }
