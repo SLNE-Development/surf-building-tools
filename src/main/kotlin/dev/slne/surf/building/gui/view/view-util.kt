@@ -9,6 +9,7 @@ import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.util.BukkitSound
 import dev.slne.surf.api.paper.util.toOfflinePlayers
 import dev.slne.surf.building.permission.PermissionRegistry
+import dev.slne.surf.building.util.translate
 import dev.slne.surf.building.world.BuildingWorld
 import dev.slne.surf.building.world.Warp
 import me.devnatan.inventoryframework.View
@@ -16,101 +17,59 @@ import me.devnatan.inventoryframework.context.SlotClickContext
 import org.bukkit.Material
 import org.bukkit.entity.Player
 
-val View.backItem
-    get() = buildItem(Material.BARRIER) {
-        displayName {
-            spacer("Zurück")
-        }
-    }
+fun backItem(language: String) = buildItem(Material.BARRIER) {
+    displayName(translate(language, "building-tools.menu.back"))
+}
 
-val View.previousItem
-    get() = buildItem(Material.ARROW) {
-        displayName {
-            spacer("Zurück")
-        }
-    }
+fun previousItem(language: String) = buildItem(Material.ARROW) {
+    displayName(translate(language, "building-tools.menu.previous-page"))
+}
 
-val View.nextItem
-    get() = buildItem(Material.ARROW) {
-        displayName {
-            spacer("Weiter")
-        }
-    }
+fun nextItem(language: String) = buildItem(Material.ARROW) {
+    displayName(translate(language, "building-tools.menu.next-page"))
+}
 
-fun View.createWorldItem(buildingWorld: BuildingWorld) = buildItem(buildingWorld.displayItem) {
+fun View.createWorldItem(language: String, buildingWorld: BuildingWorld) = buildItem(buildingWorld.displayItem) {
     displayName {
         variableValue(buildingWorld.buildingWorldName)
     }
 
     buildLore {
         emptyLine()
-        line {
-            if (buildingWorld.status.allowBuild) {
-                success("✔ Die Welt wird derzeit bearbeitet")
-            } else {
-                error("✘ Die Welt wird derzeit nicht bearbeitet")
-            }
-        }
+        +translate(
+            language,
+            if (buildingWorld.status.allowBuild) "building-tools.menu.world.editing" else "building-tools.menu.world.not-editing"
+        )
         emptyLine()
-        line {
-            spacer("»")
-            appendSpace()
-            variableKey("Ersteller: ")
-            variableValue(buildingWorld.authorName)
+        +translate(language, "building-tools.menu.world.creator", "creator" to buildingWorld.authorName)
+
+        +if (buildingWorld.members.isEmpty()) {
+            translate(language, "building-tools.menu.world.members-none")
+        } else {
+            translate(
+                language, "building-tools.menu.world.members",
+                "count" to buildingWorld.members.size,
+                "members" to buildingWorld.members.toOfflinePlayers().joinToString(", ") { it.name ?: "#null" }
+            )
         }
 
-        line {
-            spacer("»")
-            appendSpace()
-            variableKey("Mitglieder: ")
-
-            if (buildingWorld.members.isEmpty()) {
-                error("Keine")
-            } else {
-                spacer("(")
-                warning(buildingWorld.members.size)
-                spacer(") ")
-                variableValue(
-                    buildingWorld.members.toOfflinePlayers()
-                        .joinToString(", ") { it.name ?: "#null" })
-            }
+        +if (buildingWorld.warps.isEmpty()) {
+            translate(language, "building-tools.menu.world.warps-none")
+        } else {
+            translate(
+                language, "building-tools.menu.world.warps",
+                "count" to buildingWorld.warps.size,
+                "warps" to buildingWorld.warps.joinToString { it.name }
+            )
         }
 
-        line {
-            spacer("»")
-            appendSpace()
-            variableKey("Warps: ")
-
-            if (buildingWorld.warps.isEmpty()) {
-                error("Keine")
-            } else {
-                spacer("(")
-                warning(buildingWorld.warps.size)
-                spacer(") ")
-                variableValue(buildingWorld.warps.joinToString { it.name })
-            }
-        }
-
-        line {
-            spacer("»")
-            appendSpace()
-            variableKey("Typ: ")
-            variableValue(buildingWorld.type.name.lowercase().replaceFirstChar { it.uppercase() })
-        }
-
-        line {
-            spacer("»")
-            appendSpace()
-            variableKey("Status: ")
-            variableValue(buildingWorld.status.displayName)
-        }
+        +translate(language, "building-tools.menu.world.type", "type" to buildingWorld.type.displayName(language))
+        +translate(language, "building-tools.menu.world.status", "status" to buildingWorld.status.displayName(language))
         emptyLine()
-        line {
-            spacer("»")
-            appendSpace()
-            spacer("Erstellt am: ")
-            spacer(buildingWorld.createdAt.format(dateTimeFormatter))
-        }
+        +translate(
+            language, "building-tools.menu.world.created-at",
+            "date" to buildingWorld.createdAt.format(dateTimeFormatter)
+        )
         line {
             spacer("#${buildingWorld.buildingWorldId}")
         }

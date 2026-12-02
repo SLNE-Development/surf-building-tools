@@ -1,36 +1,42 @@
 package dev.slne.surf.building.gui.dialog
 
-import dev.slne.surf.api.core.messages.adventure.appendNewline
 import dev.slne.surf.api.core.messages.adventure.playSound
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.dialog.base
 import dev.slne.surf.api.paper.dialog.builder.actionButton
 import dev.slne.surf.api.paper.dialog.dialog
 import dev.slne.surf.api.paper.dialog.type
 import dev.slne.surf.building.util.primaryColored
+import dev.slne.surf.building.util.sendTranslated
+import dev.slne.surf.building.util.translate
+import dev.slne.surf.building.util.translatePlain
 import dev.slne.surf.building.world.BuildingWorld
 import dev.slne.surf.building.world.Warp
 import org.bukkit.Sound
 
 @Suppress("UnstableApiUsage")
 fun showWarpNameDialog(
+    language: String,
     buildingWorld: BuildingWorld,
     currentWarp: Warp?,
     onComplete: (String?) -> Unit
 ) = dialog {
     base {
-        title { primaryColored(if (currentWarp == null) "Warp erstellen" else "Warp umbenennen") }
+        title {
+            primaryColored(
+                translatePlain(
+                    language,
+                    if (currentWarp == null) "building-tools.dialog.warp.create-title" else "building-tools.dialog.warp.rename-title"
+                )
+            )
+        }
         body {
             plainMessage {
-                info("Hier kannst du den Namen des Warps festlegen.")
-                appendNewline(2)
-                appendWarningPrefix()
-                error("Bitte beachte, dass der Name keine Leerzeichen enthalten darf!")
+                append(translate(language, "building-tools.dialog.warp.body"))
             }
 
             input {
                 text("warp_name") {
-                    label { primaryColored("Name des Warps:") }
+                    label { primaryColored(translatePlain(language, "building-tools.dialog.warp.name-label")) }
                     width(300)
                     initial(currentWarp?.name ?: "")
                     maxLength(64)
@@ -40,8 +46,8 @@ fun showWarpNameDialog(
 
         type {
             confirmation(actionButton {
-                label { error("Abbrechen") }
-                tooltip { info("Klicke, um zurück zu gelangen.") }
+                label { append(translate(language, "building-tools.dialog.cancel")) }
+                tooltip { append(translate(language, "building-tools.dialog.cancel-hover")) }
                 width(200)
 
                 action {
@@ -51,8 +57,8 @@ fun showWarpNameDialog(
                     }
                 }
             }, actionButton {
-                label { success("Bestätigen") }
-                tooltip { info("Klicke, um den Namen zu bestätigen.") }
+                label { append(translate(language, "building-tools.dialog.confirm")) }
+                tooltip { append(translate(language, "building-tools.dialog.confirm-hover")) }
                 width(200)
 
                 action {
@@ -60,10 +66,7 @@ fun showWarpNameDialog(
                         val name = response.getText("warp_name")?.trim()?.replace(" ", "-")
 
                         if (name.isNullOrEmpty() || name == "-") {
-                            player.sendText {
-                                appendErrorPrefix()
-                                error("Der eingegebene Name ist ungültig!")
-                            }
+                            player.sendTranslated("building-tools.dialog.invalid-name")
                             player.playSound(true) {
                                 type(Sound.ENTITY_VILLAGER_NO)
                             }

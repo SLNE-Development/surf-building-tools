@@ -2,7 +2,6 @@ package dev.slne.surf.building.command
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend
 import dev.slne.surf.api.paper.inventory.framework.viewFrame
 import dev.slne.surf.building.buildingConfig
@@ -11,6 +10,9 @@ import dev.slne.surf.building.gui.view.CentralMenu
 import dev.slne.surf.building.permission.PermissionRegistry
 import dev.slne.surf.building.plugin
 import dev.slne.surf.building.service.WorldManager
+import dev.slne.surf.building.util.languageOf
+import dev.slne.surf.building.util.sendTranslated
+import dev.slne.surf.building.util.translate
 import dev.slne.surf.building.world.BuildingWorld
 import net.kyori.adventure.text.event.ClickEvent
 import org.bukkit.Bukkit
@@ -35,28 +37,22 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                     )
 
                 if (success != null) {
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Die Bau-Welt wurde erfolgreich erstellt!")
-                        append {
-                            spacer(" [")
-                            success("Beitreten")
-                            spacer("]")
-                            clickEvent(ClickEvent.callback {
-                                plugin.launch {
-                                    WorldManager.joinAndOrLoadBuildingWorld(
-                                        player,
-                                        success.buildingWorldId
-                                    )
-                                }
-                            })
-                        }
-                    }
+                    val language = languageOf(player)
+                    val joinButton = translate(language, "building-tools.command.create.join-button")
+                        .clickEvent(ClickEvent.callback {
+                            plugin.launch {
+                                WorldManager.joinAndOrLoadBuildingWorld(
+                                    player,
+                                    success.buildingWorldId
+                                )
+                            }
+                        })
+
+                    player.sendMessage(
+                        translate(language, "building-tools.command.create.success", "join" to joinButton)
+                    )
                 } else {
-                    player.sendText {
-                        appendErrorPrefix()
-                        error("Es ist ein Fehler bei der Erstellung der Bau-Welt aufgetreten!")
-                    }
+                    player.sendTranslated("building-tools.command.create.failed")
                 }
             }
         }
@@ -71,15 +67,9 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                     WorldManager.joinAndOrLoadBuildingWorld(player, bWorld.buildingWorldId)
 
                 if (success) {
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Du wurdest erfolgreich in die Bau-Welt teleportiert!")
-                    }
+                    player.sendTranslated("building-tools.command.join.success")
                 } else {
-                    player.sendText {
-                        appendErrorPrefix()
-                        error("Es ist ein Fehler bei der Teleportation in die Bau-Welt aufgetreten!")
-                    }
+                    player.sendTranslated("building-tools.command.join.failed")
                 }
             }
         }
@@ -94,15 +84,9 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                     val success = WorldManager.deleteBuildingWorld(bWorld.buildingWorldId)
 
                     if (success) {
-                        player.sendText {
-                            appendSuccessPrefix()
-                            success("Die Bau-Welt wurde erfolgreich gelöscht!")
-                        }
+                        player.sendTranslated("building-tools.command.delete.success")
                     } else {
-                        player.sendText {
-                            appendErrorPrefix()
-                            error("Es ist ein Fehler bei der Löschung der Bau-Welt aufgetreten!")
-                        }
+                        player.sendTranslated("building-tools.command.delete.failed")
                     }
                 }
             }
@@ -119,15 +103,9 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                 )
 
                 if (success) {
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Die Bau-Welt wurde erfolgreich geladen!")
-                    }
+                    player.sendTranslated("building-tools.command.load.success")
                 } else {
-                    player.sendText {
-                        appendErrorPrefix()
-                        error("Es ist ein Fehler beim Laden der Bau-Welt aufgetreten!")
-                    }
+                    player.sendTranslated("building-tools.command.load.failed")
                 }
             }
         }
@@ -143,17 +121,9 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                 )
 
                 if (success) {
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Die Bau-Welt wurde erfolgreich als ")
-                        variableValue("'Fertiggestellt'")
-                        success(" markiert.")
-                    }
+                    player.sendTranslated("building-tools.command.done.success")
                 } else {
-                    player.sendText {
-                        appendErrorPrefix()
-                        error("Die Bau Welt ist bereits als 'Fertiggestellt' markiert!")
-                    }
+                    player.sendTranslated("building-tools.command.done.already")
                 }
             }
         }
@@ -169,17 +139,9 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                 )
 
                 if (success) {
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Die Bau-Welt wurde erfolgreich als ")
-                        variableValue("'Veröffentlicht'")
-                        success(" markiert.")
-                    }
+                    player.sendTranslated("building-tools.command.published.success")
                 } else {
-                    player.sendText {
-                        appendErrorPrefix()
-                        error("Die Bau Welt ist bereits als 'Veröffentlicht' markiert!")
-                    }
+                    player.sendTranslated("building-tools.command.published.already")
                 }
             }
         }
@@ -191,10 +153,7 @@ fun buildingWorldCommand() = commandTree("buildingworld") {
                 Bukkit.getWorld(buildingConfig.lobbyWorldName)?.spawnLocation
                     ?: error("Lobby world not found")
             ).thenRun {
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Du wurdest erfolgreich in die Bau-Server Lobby teleportiert!")
-                }
+                player.sendTranslated("building-tools.command.lobby.success")
             }
         }
     }

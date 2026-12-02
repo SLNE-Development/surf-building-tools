@@ -1,6 +1,5 @@
 package dev.slne.surf.building.gui.dialog
 
-import dev.slne.surf.api.core.messages.adventure.appendNewline
 import dev.slne.surf.api.paper.dialog.base
 import dev.slne.surf.api.paper.dialog.builder.actionButton
 import dev.slne.surf.api.paper.dialog.dialog
@@ -8,28 +7,28 @@ import dev.slne.surf.api.paper.dialog.type
 import dev.slne.surf.api.paper.inventory.framework.viewFrame
 import dev.slne.surf.building.gui.view.world.WorldCreateView
 import dev.slne.surf.building.util.primaryColored
+import dev.slne.surf.building.util.translate
+import dev.slne.surf.building.util.translatePlain
 import dev.slne.surf.building.world.BuildingWorld
 import org.bukkit.Material
 
 @Suppress("UnstableApiUsage")
 fun showBuildingWorldCreateNameDialog(
+    language: String,
     name: String? = null,
     type: BuildingWorld.Type? = null,
     displayItem: Material? = null
 ) = dialog {
     base {
-        title { primaryColored("Bau-Welt benennen") }
+        title { primaryColored(translatePlain(language, "building-tools.dialog.world-create.title")) }
         body {
             plainMessage {
-                info("Hier kannst du den Namen der neuen Bau-Welt festlegen.")
-                appendNewline(2)
-                appendWarningPrefix()
-                error("Bitte beachte, das der Name keine Leerzeichen enthalten darf!")
+                append(translate(language, "building-tools.dialog.world-create.body"))
             }
 
             input {
                 text("bworld_name") {
-                    label { primaryColored("Name der Bau-Welt:") }
+                    label { primaryColored(translatePlain(language, "building-tools.dialog.world-name-label")) }
                     width(300)
                     name?.let {
                         initial(it)
@@ -41,8 +40,8 @@ fun showBuildingWorldCreateNameDialog(
 
         type {
             confirmation(actionButton {
-                label { error("Abbrechen") }
-                tooltip { info("Klicke, um zurück zu gelangen.") }
+                label { append(translate(language, "building-tools.dialog.cancel")) }
+                tooltip { append(translate(language, "building-tools.dialog.cancel-hover")) }
                 width(200)
 
                 action {
@@ -58,8 +57,8 @@ fun showBuildingWorldCreateNameDialog(
                     }
                 }
             }, actionButton {
-                label { success("Bestätigen") }
-                tooltip { info("Klicke, um den Namen zu bestätigen.") }
+                label { append(translate(language, "building-tools.dialog.confirm")) }
+                tooltip { append(translate(language, "building-tools.dialog.confirm-hover")) }
                 width(200)
 
                 action {

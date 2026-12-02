@@ -3,11 +3,13 @@ package dev.slne.surf.building.gui.view.world
 import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.inventory.framework.outlineItem
-import dev.slne.surf.api.paper.inventory.framework.titleBuilder
 import dev.slne.surf.building.gui.view.*
+import dev.slne.surf.building.util.languageOf
+import dev.slne.surf.building.util.translate
 import dev.slne.surf.building.world.BuildingWorld
 import me.devnatan.inventoryframework.View
 import me.devnatan.inventoryframework.ViewConfigBuilder
+import me.devnatan.inventoryframework.context.OpenContext
 import me.devnatan.inventoryframework.context.RenderContext
 import org.bukkit.Material
 
@@ -20,15 +22,17 @@ object WorldEditItemView : View() {
         .sortedBy { it.name }
 
     override fun onInit(config: ViewConfigBuilder) {
-        config.size(5).titleBuilder {
-            variableValue("Item auswählen")
-        }.layout(
+        config.size(5).layout(
             "OOOOOOOOO",
             "ORRRRRRRO",
             "ORRRRRRRO",
             "ORRRRRRRO",
             "OOOPBNOOO"
         ).cancelInteractions()
+    }
+
+    override fun onOpen(open: OpenContext) {
+        open.modifyConfig().title(translate(languageOf(open.player), "building-tools.menu.select-item-title"))
     }
 
     private val paginationState = buildLazyPaginationState { context ->
@@ -53,9 +57,10 @@ object WorldEditItemView : View() {
 
     override fun onFirstRender(render: RenderContext) {
         val pagination = paginationState.get(render)
+        val language = languageOf(render.player)
 
         render.layoutSlot('O', outlineItem)
-        render.layoutSlot('B', backItem).onClick { click ->
+        render.layoutSlot('B', backItem(language)).onClick { click ->
             click.openForPlayer(
                 WorldCreateView::class.java, mutableMapOf(
                     "name" to nameHolder.get(click),
@@ -69,7 +74,7 @@ object WorldEditItemView : View() {
             .layoutSlot('P')
             .renderWith {
                 if (pagination.canBack()) {
-                    previousItem
+                    previousItem(language)
                 } else {
                     outlineItem
                 }
@@ -88,7 +93,7 @@ object WorldEditItemView : View() {
             .layoutSlot('N')
             .renderWith {
                 if (pagination.canAdvance()) {
-                    nextItem
+                    nextItem(language)
                 } else {
                     outlineItem
                 }

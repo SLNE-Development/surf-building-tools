@@ -1,33 +1,32 @@
 package dev.slne.surf.building.gui.dialog
 
-import dev.slne.surf.api.core.messages.adventure.appendNewline
 import dev.slne.surf.api.core.messages.adventure.playSound
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.dialog.base
 import dev.slne.surf.api.paper.dialog.builder.actionButton
 import dev.slne.surf.api.paper.dialog.dialog
 import dev.slne.surf.api.paper.dialog.type
 import dev.slne.surf.building.util.primaryColored
+import dev.slne.surf.building.util.sendTranslated
+import dev.slne.surf.building.util.translate
+import dev.slne.surf.building.util.translatePlain
 import dev.slne.surf.building.world.BuildingWorld
 import org.bukkit.Sound
 
 @Suppress("UnstableApiUsage")
 fun showBuildingWorldEditNameDialog(
+    language: String,
     buildingWorld: BuildingWorld
 ) = dialog {
     base {
-        title { primaryColored("Bau-Welt umbenennen") }
+        title { primaryColored(translatePlain(language, "building-tools.dialog.world-rename.title")) }
         body {
             plainMessage {
-                info("Hier kannst du den neuen Namen der Bau-Welt festlegen.")
-                appendNewline(2)
-                appendWarningPrefix()
-                error("Bitte beachte, das der Name keine Leerzeichen enthalten darf!")
+                append(translate(language, "building-tools.dialog.world-rename.body"))
             }
 
             input {
                 text("bworld_name") {
-                    label { primaryColored("Name der Bau-Welt:") }
+                    label { primaryColored(translatePlain(language, "building-tools.dialog.world-name-label")) }
                     width(300)
                     initial(buildingWorld.buildingWorldName)
                     maxLength(64)
@@ -37,8 +36,8 @@ fun showBuildingWorldEditNameDialog(
 
         type {
             confirmation(actionButton {
-                label { error("Abbrechen") }
-                tooltip { info("Klicke, um zurück zu gelangen.") }
+                label { append(translate(language, "building-tools.dialog.cancel")) }
+                tooltip { append(translate(language, "building-tools.dialog.cancel-hover")) }
                 width(200)
 
                 action {
@@ -47,8 +46,8 @@ fun showBuildingWorldEditNameDialog(
                     }
                 }
             }, actionButton {
-                label { success("Bestätigen") }
-                tooltip { info("Klicke, um den Namen zu bestätigen.") }
+                label { append(translate(language, "building-tools.dialog.confirm")) }
+                tooltip { append(translate(language, "building-tools.dialog.confirm-hover")) }
                 width(200)
 
                 action {
@@ -56,10 +55,7 @@ fun showBuildingWorldEditNameDialog(
                         val name = response.getText("bworld_name")?.trim()?.replace(" ", "-")
 
                         if (name.isNullOrEmpty() || name == "-") {
-                            player.sendText {
-                                appendErrorPrefix()
-                                error("Der eingegebene Name ist ungültig!")
-                            }
+                            player.sendTranslated("building-tools.dialog.invalid-name")
                             player.playSound(true) {
                                 type(Sound.ENTITY_VILLAGER_NO)
                             }

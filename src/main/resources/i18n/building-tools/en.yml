@@ -1,0 +1,132 @@
+# Texts of surf-building-tools (English)
+
+# /buildingworld
+building-tools.command.create.success: '<success-prefix/><success>The building world was created!</success>{join}'
+building-tools.command.create.join-button: '<spacer> [</spacer><success>Join</success><spacer>]</spacer>'
+building-tools.command.create.failed: '<error-prefix/><error>Something went wrong while creating the building world!</error>'
+building-tools.command.join.success: '<success-prefix/><success>You were teleported to the building world!</success>'
+building-tools.command.join.failed: '<error-prefix/><error>Something went wrong while teleporting you to the building world!</error>'
+building-tools.command.delete.success: '<success-prefix/><success>The building world was deleted!</success>'
+building-tools.command.delete.failed: '<error-prefix/><error>Something went wrong while deleting the building world!</error>'
+building-tools.command.load.success: '<success-prefix/><success>The building world was loaded!</success>'
+building-tools.command.load.failed: '<error-prefix/><error>Something went wrong while loading the building world!</error>'
+building-tools.command.done.success: '<success-prefix/><success>The building world was marked as </success><var>''Done''</var><success>.</success>'
+building-tools.command.done.already: '<error-prefix/><error>The building world is already marked as ''Done''!</error>'
+building-tools.command.published.success: '<success-prefix/><success>The building world was marked as </success><var>''Published''</var><success>.</success>'
+building-tools.command.published.already: '<error-prefix/><error>The building world is already marked as ''Published''!</error>'
+building-tools.command.lobby.success: '<success-prefix/><success>You were teleported to the building server lobby!</success>'
+building-tools.command.argument.world-not-found: '<error-prefix/><error>The building world was not found!</error>'
+
+# World status, type and sorting (plain texts, coloured in code)
+building-tools.status.unknown: 'Unknown'
+building-tools.status.editing: 'In progress'
+building-tools.status.done: 'Done'
+building-tools.status.published: 'Published'
+building-tools.type.void: 'Void'
+building-tools.type.flat: 'Flat'
+building-tools.sorting.creator: 'Creator'
+building-tools.sorting.member-count: 'Member count'
+building-tools.sorting.created-at-desc: 'Created: Newest first'
+building-tools.sorting.created-at-asc: 'Created: Oldest first'
+building-tools.sorting.name: 'World name'
+
+# Hotbar menu item (plain text, coloured in code)
+building-tools.menu-item.name: 'Building Worlds Menu'
+
+# Join title (plain text, coloured in code)
+building-tools.join.title: 'Welcome back, '
+
+# Scoreboard (plain texts, coloured in code)
+building-tools.scoreboard.title: 'Build Server'
+building-tools.scoreboard.world: 'World: '
+building-tools.scoreboard.owner: 'Owner: '
+building-tools.scoreboard.status: 'Status: '
+building-tools.scoreboard.unknown: 'Unknown'
+
+# Messages in building worlds
+building-tools.world.fell-out: '<info-prefix/><info>You were teleported to the spawn because you fell out of the world.</info>'
+building-tools.world.build-disabled: '<error-prefix/><error>Building is disabled in this world.</error>'
+
+# Dialogs
+building-tools.dialog.cancel: '<error>Cancel</error>'
+building-tools.dialog.cancel-hover: '<info>Click to go back.</info>'
+building-tools.dialog.confirm: '<success>Confirm</success>'
+building-tools.dialog.confirm-hover: '<info>Click to confirm the name.</info>'
+building-tools.dialog.invalid-name: '<error-prefix/><error>The name you entered is invalid!</error>'
+building-tools.dialog.world-create.title: 'Name the building world'
+building-tools.dialog.world-create.body: "<info>Here you can set the name of the new building world.</info>\n\n<warning-prefix/><error>Please note that the name must not contain spaces!</error>"
+building-tools.dialog.world-name-label: 'Name of the building world:'
+building-tools.dialog.world-rename.title: 'Rename the building world'
+building-tools.dialog.world-rename.body: "<info>Here you can set the new name of the building world.</info>\n\n<warning-prefix/><error>Please note that the name must not contain spaces!</error>"
+building-tools.dialog.warp.create-title: 'Create warp'
+building-tools.dialog.warp.rename-title: 'Rename warp'
+building-tools.dialog.warp.body: "<info>Here you can set the name of the warp.</info>\n\n<warning-prefix/><error>Please note that the name must not contain spaces!</error>"
+building-tools.dialog.warp.name-label: 'Name of the warp:'
+building-tools.dialog.search.title: '<info>Search for an item...</info>'
+building-tools.dialog.search.body: '<info>Enter the name of an item to search for shops. Search for enchantment names, e.g. "Mending" or "Soulbound". Use @PlayerName to search for a seller.</info>'
+
+# Shared menu items
+building-tools.menu.back: '<spacer>Back</spacer>'
+building-tools.menu.previous-page: '<spacer>Previous</spacer>'
+building-tools.menu.next-page: '<spacer>Next</spacer>'
+building-tools.menu.select-item-title: '<var>Select an item</var>'
+
+# World item (lore)
+building-tools.menu.world.editing: '<success>✔ The world is currently being worked on</success>'
+building-tools.menu.world.not-editing: '<error>✘ The world is currently not being worked on</error>'
+building-tools.menu.world.creator: '<spacer>»</spacer> <key>Creator: </key><var>{creator}</var>'
+building-tools.menu.world.members-none: '<spacer>»</spacer> <key>Members: </key><error>None</error>'
+building-tools.menu.world.members: '<spacer>»</spacer> <key>Members: </key><spacer>(</spacer><warning>{count}</warning><spacer>) </spacer><var>{members}</var>'
+building-tools.menu.world.warps-none: '<spacer>»</spacer> <key>Warps: </key><error>None</error>'
+building-tools.menu.world.warps: '<spacer>»</spacer> <key>Warps: </key><spacer>(</spacer><warning>{count}</warning><spacer>) </spacer><var>{warps}</var>'
+building-tools.menu.world.type: '<spacer>»</spacer> <key>Type: </key><var>{type}</var>'
+building-tools.menu.world.status: '<spacer>»</spacer> <key>Status: </key><var>{status}</var>'
+building-tools.menu.world.created-at: '<spacer>» Created on: {date}</spacer>'
+
+# Overview menu
+building-tools.menu.central.title: '<var>Building worlds overview</var>'
+building-tools.menu.central.search-name: '<var>Search</var>'
+building-tools.menu.central.search-current: '<dark>▪</dark> <spacer><smallcaps>Current search: </smallcaps></spacer><var>{search}</var>'
+building-tools.menu.central.search-reset: '<dark>▪</dark> {shift}<spacer><smallcaps> to reset</smallcaps></spacer>'
+building-tools.menu.central.sort-name: '<var>Sort</var>'
+building-tools.menu.central.sort-header: '<var><bold><smallcaps>Sorting</smallcaps></bold></var>'
+
+# World view
+building-tools.menu.world-view.title: '<var>View building world</var>'
+building-tools.menu.world-view.delete-name: '<var>Delete building world</var>'
+building-tools.menu.world-view.status-name: '<var>Status: {status}</var>'
+building-tools.menu.world-view.can-edit: '<success>✔ The world can currently be edited</success>'
+building-tools.menu.world-view.cannot-edit: '<error>✘ The world cannot be edited at the moment</error>'
+
+# World delete view
+building-tools.menu.world-delete.title: '<primary>Delete world</primary>'
+building-tools.menu.world-delete.confirm-name: '<success>Delete world</success>'
+building-tools.menu.world-delete.confirm-lore: '<spacer>» Click here to delete the world.</spacer>'
+building-tools.menu.world-delete.cancel-name: '<error>Cancel</error>'
+
+# World create view
+building-tools.menu.world-create.title: '<var>Create world</var>'
+building-tools.menu.world-create.not-set: 'Not set'
+building-tools.menu.world-create.name-name: '<primary>Name: </primary><info>{name}</info>'
+building-tools.menu.world-create.name-lore: '<spacer>» Click to set the name of the world</spacer>'
+building-tools.menu.world-create.type-name: '<primary>Type: </primary><info>{type}</info>'
+building-tools.menu.world-create.display-item-name: '<primary>Display block: </primary>{block}'
+building-tools.menu.world-create.display-item-lore: '<spacer>» Click to set the display block of the world</spacer>'
+building-tools.menu.world-create.create-name: '<primary>Create world</primary>'
+building-tools.menu.world-create.create-name-line: '<spacer>»</spacer> <info>Name: </info><note>{name}</note>'
+building-tools.menu.world-create.create-type-line: '<spacer>»</spacer> <info>Type: </info><note>{type}</note>'
+building-tools.menu.world-create.create-display-item-line: '<spacer>»</spacer> <info>Display block: </info>{block}'
+building-tools.menu.world-create.create-missing: '<spacer>» Set all values to be able to create the world</spacer>'
+building-tools.menu.world-create.create-click: '<spacer>» Click to create the world with these values</spacer>'
+building-tools.menu.world-create.creating: '<info-prefix/><info>Creating the world...</info>'
+building-tools.menu.world-create.failed: '<error-prefix/><error>The world could not be created. Please try again later.</error>'
+building-tools.menu.world-create.success: '<success-prefix/><success>The world was created!</success>'
+
+# Warp views
+building-tools.menu.warps.title: '<var>Warps</var>'
+building-tools.menu.warp.title: '<var>View warp</var>'
+building-tools.menu.warp.teleport-name: '<var>Teleport to warp</var>'
+building-tools.menu.warp.teleport-lore: '<var>Click to teleport to this warp</var>'
+building-tools.menu.warp.delete-name: '<var>Delete warp</var>'
+building-tools.menu.warp.delete-lore: '<dark>▪</dark> <var>Click to delete this warp</var>'
+building-tools.menu.warp.delete-builders-only: '<error>Only builders can delete this warp!</error>'

@@ -7,6 +7,8 @@ import dev.slne.surf.building.buildingConfig
 import dev.slne.surf.building.plugin
 import dev.slne.surf.building.service.WorldPlayerDataManager
 import dev.slne.surf.building.util.currentBuildingWorld
+import dev.slne.surf.building.util.languageOf
+import dev.slne.surf.building.util.translatePlain
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
@@ -28,9 +30,11 @@ object ConnectionListener : Listener {
 
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {
+        val language = languageOf(event.player)
+
         event.player.showTitle {
             title {
-                yellow("Willkommen zurück, ".toSmallCaps(), TextDecoration.BOLD)
+                yellow(translatePlain(language, "building-tools.join.title").toSmallCaps(), TextDecoration.BOLD)
             }
 
             subtitle {
@@ -46,7 +50,7 @@ object ConnectionListener : Listener {
 
         event.player.inventory.clear()
         event.player.inventory.heldItemSlot = 4
-        event.player.inventory.setItem(4, plugin.menuItem)
+        event.player.inventory.setItem(4, plugin.menuItem(language))
 
         playWelcomeSound(event.player)
     }
